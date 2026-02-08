@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Will you be my Valentine?</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --pink: #ff3b7a;
+        }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at top, #ffeef6, #ffd6e7);
+            font-family: system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+        }
+
+        .bg-heart {
+            position: fixed;
+            font-size: 20px;
+            animation: floatUp linear infinite;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(100vh); }
+            to { transform: translateY(-10vh); }
+        }
+
+        .card {
+            background: #ffffffcc;
+            padding: 30px;
+            border-radius: 24px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,.15);
+            position: relative;
+            width: 90%;
+            max-width: 400px;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .art {
+            width: 200px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .button-zone {
+            position: relative;
+            height: 200px;
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            position: absolute;
+            padding: 14px 28px;
+            border-radius: 999px;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease-out, left 0.3s ease, top 0.3s ease;
+        }
+
+        #yesBtn {
+            background: var(--pink);
+            color: white;
+            z-index: 20;
+            /* Initial position */
+            left: 20%; 
+        }
+
+        #noBtn {
+            background: #ddd;
+            color: #555;
+            z-index: 15;
+            /* Initial position */
+            left: 60%;
+        }
+
+        .result {
+            display: none;
+            margin-top: 20px;
+            animation: pop .4s ease forwards;
+        }
+
+        @keyframes pop {
+            from { transform: scale(.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .ring {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <svg class="art" viewBox="0 0 320 300">
+            <circle cx="160" cy="150" r="90" fill="#f2a97b"/>
+            <circle cx="100" cy="90" r="40" fill="#f2a97b"/>
+            <circle cx="220" cy="90" r="40" fill="#f2a97b"/>
+            <circle cx="135" cy="145" r="10"/>
+            <circle cx="185" cy="145" r="10"/>
+            <path d="M160 165 C150 165 150 180 160 190 C170 180 170 165 160 165Z" fill="#ff7aa2"/>
+
+            <g id="letter" style="cursor:pointer;">
+                <rect x="100" y="210" width="120" height="70" rx="12" fill="#fff"/>
+                <polygon id="flap" points="100,210 160,250 220,210" fill="#ffd1dc"/>
+                <text x="160" y="245" text-anchor="middle" font-size="14" font-weight="bold" fill="#ff3b7a">
+                    Open me 💌
+                </text>
+            </g>
+        </svg>
+
+        <h1>Rusul, will you be my valentine?</h1>
+
+        <div class="button-zone" id="zone">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById("yesBtn");
+        const noBtn = document.getElementById("noBtn");
+        const zone = document.getElementById("zone");
+        const result = document.getElementById("result");
+        const flap = document.getElementById("flap");
+        const letter = document.getElementById("letter");
+
+        let yesScale = 1;
+
+        // Background Hearts
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement("div");
+            heart.className = "bg-heart";
+            heart.innerHTML = "💖";
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.animationDuration = (6 + Math.random() * 6) + "s";
+            document.body.appendChild(heart);
+        }
+
+        // Open Letter
+        letter.addEventListener("click", () => {
+            flap.style.transform = "rotateX(180deg)";
+            flap.style.transformOrigin = "top";
+            flap.style.transition = "transform 0.5s";
+        });
+
+        // Runaway "No" and Growing "Yes"
+        const handleNoInteraction = () => {
+            // Move No Button
+            const containerWidth = zone.offsetWidth;
+            const containerHeight = zone.offsetHeight;
+            const newX = Math.random() * (containerWidth - noBtn.offsetWidth);
+            const newY = Math.random() * (containerHeight - noBtn.offsetHeight);
+
+            noBtn.style.left = newX + "px";
+            noBtn.style.top = newY + "px";
+
+            // Make Yes Button bigger
+            yesScale += 0.15;
+            yesBtn.style.transform = `scale(${yesScale})`;
+        };
+
+        noBtn.addEventListener("mouseover", handleNoInteraction);
+        noBtn.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            handleNoInteraction();
+        });
+
+        // Yes Click
+        yesBtn.addEventListener("click", () => {
+            document.querySelector('h1').style.display = 'none';
+            zone.style.display = "none";
+            result.style.display = "block";
+            
+            result.innerHTML = `
+                <div class="ring">💍</div>
+                <h2>Best decision ever!</h2>
+                <p>I choose you. Every time. 💕</p>
+            `;
+
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        });
+    </script>
+</body>
+</html>
